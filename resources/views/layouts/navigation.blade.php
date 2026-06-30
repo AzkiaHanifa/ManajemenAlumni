@@ -9,56 +9,9 @@
                 </div>
 
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    @if(Auth::user()->hasRole('Administrator'))
-                        <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                            {{ __('Dashboard') }}
-                        </x-nav-link>
-                        @if(Route::has('admin.users.index'))
-                            <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                                {{ __('Users') }}
-                            </x-nav-link>
-                        @endif
-                        @if(Route::has('admin.roles.index'))
-                            <x-nav-link :href="route('admin.roles.index')" :active="request()->routeIs('admin.roles.*')">
-                                {{ __('Roles') }}
-                            </x-nav-link>
-                        @endif
-                    @elseif(Auth::user()->hasRole('Operator'))
-                        <x-nav-link :href="route('operator.dashboard')" :active="request()->routeIs('operator.dashboard')">
-                            {{ __('Dashboard') }}
-                        </x-nav-link>
-                        @if(Route::has('alumni.index'))
-                            <x-nav-link :href="route('alumni.index')" :active="request()->routeIs('alumni.*')">
-                                {{ __('Alumni') }}
-                            </x-nav-link>
-                        @endif
-                        <x-nav-link :href="'#'" :active="request()->routeIs('operator.tracer*')">
-                            {{ __('Tracer Study') }}
-                        </x-nav-link>
-                        <x-nav-link :href="'#'" :active="request()->routeIs('operator.legalisir*')">
-                            {{ __('Legalisir') }}
-                        </x-nav-link>
-                    @elseif(Auth::user()->hasRole('Kepala Sekolah'))
-                        <x-nav-link :href="route('principal.dashboard')" :active="request()->routeIs('principal.dashboard')">
-                            {{ __('Dashboard') }}
-                        </x-nav-link>
-                        <x-nav-link :href="'#'" :active="request()->routeIs('principal.reports*')">
-                            {{ __('Reports') }}
-                        </x-nav-link>
-                    @elseif(Auth::user()->hasRole('Alumni'))
-                        <x-nav-link :href="route('alumni.dashboard')" :active="request()->routeIs('alumni.dashboard')">
-                            {{ __('Dashboard') }}
-                        </x-nav-link>
-                        <x-nav-link :href="'#'" :active="request()->routeIs('alumni.profile*')">
-                            {{ __('My Profile') }}
-                        </x-nav-link>
-                        <x-nav-link :href="'#'" :active="request()->routeIs('alumni.tracer*')">
-                            {{ __('Tracer Study') }}
-                        </x-nav-link>
-                        <x-nav-link :href="'#'" :active="request()->routeIs('alumni.legalisir*')">
-                            {{ __('Legalisir') }}
-                        </x-nav-link>
-                    @endif
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                        {{ __('Dashboard') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -106,23 +59,9 @@
 
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            @if(Auth::user()->hasRole('Administrator'))
-                <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                    {{ __('Dashboard') }}
-                </x-responsive-nav-link>
-            @elseif(Auth::user()->hasRole('Operator'))
-                <x-responsive-nav-link :href="route('operator.dashboard')" :active="request()->routeIs('operator.dashboard')">
-                    {{ __('Dashboard') }}
-                </x-responsive-nav-link>
-            @elseif(Auth::user()->hasRole('Kepala Sekolah'))
-                <x-responsive-nav-link :href="route('principal.dashboard')" :active="request()->routeIs('principal.dashboard')">
-                    {{ __('Dashboard') }}
-                </x-responsive-nav-link>
-            @elseif(Auth::user()->hasRole('Alumni'))
-                <x-responsive-nav-link :href="route('alumni.dashboard')" :active="request()->routeIs('alumni.dashboard')">
-                    {{ __('Dashboard') }}
-                </x-responsive-nav-link>
-            @endif
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                {{ __('Dashboard') }}
+            </x-responsive-nav-link>
         </div>
 
         <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
