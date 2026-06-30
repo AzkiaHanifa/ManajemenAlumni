@@ -16,6 +16,6 @@ class Alumni extends Model
         'nisn',
         'tahun_lulus',
         'status',
-        'total_legalisir'
+        'total_legalisir',
     ];
 }
