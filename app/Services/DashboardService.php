@@ -15,12 +15,12 @@ class DashboardService
         $allAlumni = Alumni::all();
 
         return [
-            'total_alumni'     => $allAlumni->count(),
-            'alumni_bekerja'   => $allAlumni->where('status', 'bekerja')->count(),
-            'alumni_kuliah'    => $allAlumni->where('status', 'kuliah')->count(),
+            'total_alumni' => $allAlumni->count(),
+            'alumni_bekerja' => $allAlumni->where('status', 'bekerja')->count(),
+            'alumni_kuliah' => $allAlumni->where('status', 'kuliah')->count(),
             'alumni_wirausaha' => $allAlumni->where('status', 'wirausaha')->count(),
-            'belum_bekerja'    => $allAlumni->where('status', 'belum_bekerja')->count(),
-            'total_legalisir'  => $allAlumni->sum('total_legalisir'),
+            'belum_bekerja' => $allAlumni->where('status', 'belum_bekerja')->count(),
+            'total_legalisir' => $allAlumni->sum('total_legalisir'),
         ];
     }
 }

@@ -18,6 +18,7 @@ class DashboardController extends Controller
     public function index(): View
     {
         $stats = $this->dashboardService->getDashboardStats();
+
         return view('dashboard.index', compact('stats'));
     }
 }
