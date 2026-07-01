@@ -11,7 +11,7 @@ class AlumniManagementController extends Controller
 {
     public function index(): View
     {
-        $alumnis = Alumni::latest()->paginate(10);
+        $alumnis = Alumni::with('tracerStudy')->latest()->paginate(15);
         return view('alumni.index', compact('alumnis'));
     }
 
@@ -22,17 +22,32 @@ class AlumniManagementController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $request->validate([
             'nama'            => 'required|string|max:255',
-            'nisn'            => 'required|string|unique:alumnis,nisn',
-            'tahun_lulus'     => 'required|digits:4|integer|min:1900|max:'.(date('Y')+1),
+            'nisn'            => 'required|numeric|unique:alumnis,nisn',
+            'tahun_lulus'     => 'required|digits:4|integer|min:1990|max:'.(date('Y') + 1),
             'status'          => 'required|in:bekerja,kuliah,wirausaha,belum_bekerja',
             'total_legalisir' => 'required|integer|min:0',
+            'jurusan'         => 'nullable|string|max:100',
+            'no_telepon'      => 'nullable|string|max:20',
+            'email'           => 'nullable|email|max:255',
+            'alamat'          => 'nullable|string|max:500',
         ]);
 
-        Alumni::create($validated);
+        Alumni::create([
+            'nama'            => $request->nama,
+            'nisn'            => (int) $request->nisn,
+            'tahun_lulus'     => $request->tahun_lulus,
+            'status'          => $request->status,
+            'total_legalisir' => $request->total_legalisir,
+            'jurusan'         => $request->jurusan,
+            'no_telepon'      => $request->no_telepon,
+            'email'           => $request->email,
+            'alamat'          => $request->alamat,
+        ]);
 
-        return redirect()->route('alumni.index')->with('success', 'Data alumni berhasil ditambahkan.');
+        return redirect()->route('operator.alumni')
+            ->with('success', 'Data alumni berhasil ditambahkan.');
     }
 
     public function edit(Alumni $alumni): View
@@ -42,22 +57,38 @@ class AlumniManagementController extends Controller
 
     public function update(Request $request, Alumni $alumni): RedirectResponse
     {
-        $validated = $request->validate([
+        $request->validate([
             'nama'            => 'required|string|max:255',
-            'nisn'            => 'required|string|unique:alumnis,nisn,'.$alumni->id,
-            'tahun_lulus'     => 'required|digits:4|integer|min:1900|max:'.(date('Y')+1),
+            'nisn'            => 'required|numeric|unique:alumnis,nisn,' . $alumni->id,
+            'tahun_lulus'     => 'required|digits:4|integer|min:1990|max:'.(date('Y') + 1),
             'status'          => 'required|in:bekerja,kuliah,wirausaha,belum_bekerja',
             'total_legalisir' => 'required|integer|min:0',
+            'jurusan'         => 'nullable|string|max:100',
+            'no_telepon'      => 'nullable|string|max:20',
+            'email'           => 'nullable|email|max:255',
+            'alamat'          => 'nullable|string|max:500',
         ]);
 
-        $alumni->update($validated);
+        $alumni->update([
+            'nama'            => $request->nama,
+            'nisn'            => (int) $request->nisn,
+            'tahun_lulus'     => $request->tahun_lulus,
+            'status'          => $request->status,
+            'total_legalisir' => $request->total_legalisir,
+            'jurusan'         => $request->jurusan,
+            'no_telepon'      => $request->no_telepon,
+            'email'           => $request->email,
+            'alamat'          => $request->alamat,
+        ]);
 
-        return redirect()->route('alumni.index')->with('success', 'Data alumni berhasil diperbarui.');
+        return redirect()->route('operator.alumni')
+            ->with('success', 'Data alumni berhasil diperbarui.');
     }
 
     public function destroy(Alumni $alumni): RedirectResponse
     {
         $alumni->delete();
-        return redirect()->route('alumni.index')->with('success', 'Data alumni berhasil dihapus.');
+        return redirect()->route('operator.alumni')
+            ->with('success', 'Data alumni berhasil dihapus.');
     }
 }

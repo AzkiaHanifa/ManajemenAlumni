@@ -6,14 +6,9 @@ use App\Models\Alumni;
 
 class DashboardService
 {
-    /**
-     * Mengambil semua data statistik dashboard sekaligus.
-     * Menggunakan Collection Stream API agar hemat resource I/O MySQL.
-     */
     public function getDashboardStats(): array
     {
         $allAlumni = Alumni::all();
-
         return [
             'total_alumni'     => $allAlumni->count(),
             'alumni_bekerja'   => $allAlumni->where('status', 'bekerja')->count(),

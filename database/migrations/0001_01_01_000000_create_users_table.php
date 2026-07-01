@@ -12,10 +12,9 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            // Role: 'admin' atau 'kepala_sekolah'
-            $table->string('role')->default('kepala_sekolah'); 
+            $table->enum('role', ['admin', 'alumni', 'kepala_sekolah'])->default('alumni');
+            $table->unsignedBigInteger('alumni_id')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

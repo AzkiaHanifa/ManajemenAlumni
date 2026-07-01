@@ -2,48 +2,61 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
+use App\Enums\Role;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
+        'name', 'email', 'password', 'role', 'alumni_id',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
-        'password',
-        'remember_token',
+        'password', 'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role'     => Role::class,
         ];
+    }
+
+    // ─── Role helpers ──────────────────────────────────────────────────────────
+
+    public function isAdmin(): bool
+    {
+        return $this->role === Role::Admin;
+    }
+
+    public function isAlumni(): bool
+    {
+        return $this->role === Role::Alumni;
+    }
+
+    public function isPimpinan(): bool
+    {
+        return $this->role === Role::KepalaSekolah;
+    }
+
+    public function hasRole(Role|string ...$roles): bool
+    {
+        $values = array_map(
+            fn($r) => $r instanceof Role ? $r->value : $r,
+            $roles
+        );
+        return in_array($this->role->value, $values);
+    }
+
+    // ─── Relasi ────────────────────────────────────────────────────────────────
+
+    public function alumni()
+    {
+        return $this->belongsTo(Alumni::class, 'alumni_id');
     }
 }

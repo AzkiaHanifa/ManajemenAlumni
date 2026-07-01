@@ -11,9 +11,8 @@ return new class extends Migration
         Schema::create('alumnis', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
-            $table->string('nisn')->unique();
+            $table->unsignedBigInteger('nisn')->unique();
             $table->year('tahun_lulus');
-            // Status alumni: bekerja, kuliah, wirausaha, belum_bekerja
             $table->enum('status', ['bekerja', 'kuliah', 'wirausaha', 'belum_bekerja']);
             $table->integer('total_legalisir')->default(0);
             $table->timestamps();

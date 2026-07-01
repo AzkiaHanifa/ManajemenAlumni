@@ -1,59 +1,157 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🎓 Sistem Manajemen Alumni — Laravel 12
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem informasi alumni sekolah lengkap dengan fitur tracer study, legalisir online, portal karir, dan dashboard eksekutif.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📋 Fitur Lengkap
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Sisi Alumni (Role: `alumni`)
+| Halaman | Route | Keterangan |
+|---|---|---|
+| Landing Page | `/` | Info sekolah, statistik, info karir terbaru |
+| Login | `/login` | Autentikasi alumni |
+| Registrasi | `/register` | Daftar pakai NISN (verifikasi data sekolah) |
+| Dashboard | `/portal/dashboard` | Menu utama semua layanan |
+| Tracer Study | `/portal/tracer-study` | Isi/update kuesioner riwayat karir |
+| Legalisir | `/portal/legalisir` | Upload berkas & ajukan legalisir |
+| Portal Karir | `/portal/karir` | Lowongan kerja, beasiswa, magang |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Sisi Operator / Admin (Role: `operator` / `admin`)
+| Halaman | Route | Keterangan |
+|---|---|---|
+| Dashboard | `/operator/dashboard` | Notifikasi & statistik masuk |
+| Verifikasi Berkas | `/operator/verifikasi` | Setujui/tolak pengajuan legalisir |
+| Data Alumni | `/operator/alumni` | CRUD data alumni |
+| Manajemen Pengguna | `/operator/pengguna` | Kelola akun & role |
+| Posting Karir | `/operator/karir` | Tambah info karir/beasiswa |
 
-## Learning Laravel
+### Sisi Pimpinan (Role: `kepala_sekolah`)
+| Halaman | Route | Keterangan |
+|---|---|---|
+| Dashboard Eksekutif | `/pimpinan/dashboard` | Grafik Chart.js real-time (read-only) |
+| Laporan | `/pimpinan/laporan` | Unduh/cetak laporan akreditasi |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🗄️ Struktur Database
 
-## Laravel Sponsors
+```
+users           — Kredensial login + role (alumni/operator/admin/kepala_sekolah)
+alumnis         — Profil dasar alumni (NISN, tahun lulus, kontak, jurusan)
+tracer_studies  — Kuesioner karir: status, instansi, pendapatan, kesesuaian jurusan
+legalisir_dokumens — Pengajuan legalisir: file upload, status verifikasi, catatan
+lowongan_kerjas — Info karir/beasiswa: tipe, deskripsi, batas pendaftaran
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 🏷️ Sistem Role (PHP Enum)
 
-## Contributing
+Role pengguna diimplementasikan sebagai **PHP Enum** (`App\Enums\Role`) sehingga type-safe dan tidak bisa salah ketik:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```php
+enum Role: string {
+    case Admin         = 'admin';
+    case Operator      = 'operator';
+    case Alumni        = 'alumni';
+    case KepalaSekolah = 'kepala_sekolah';
+}
+```
 
-## Code of Conduct
+Setiap case memiliki method `label()` (nama ramah) dan `badgeClass()` (CSS class). Di database, kolom `role` disimpan sebagai `ENUM('admin','operator','alumni','kepala_sekolah')` dengan default `alumni`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
+## ⚙️ Instalasi
 
-## Security Vulnerabilities
+### 1. Clone & Install Dependencies
+```bash
+git clone <repo>
+cd alumni-manajemen
+composer install
+npm install && npm run build
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 2. Konfigurasi Environment
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## License
+Edit `.env`:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=alumni_manajemen
+DB_USERNAME=root
+DB_PASSWORD=yourpassword
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+APP_URL=http://localhost:8000
+```
+
+### 3. Migrasi & Seeding
+```bash
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+```
+
+### 4. Jalankan Server
+```bash
+php artisan serve
+```
+
+---
+
+## 👤 Akun Default (setelah seeding)
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@gmail.com | admin123 |
+| Operator | operator@gmail.com | operator123 |
+| Kepala Sekolah | kepsek@gmail.com | kepsek123 |
+| Alumni (contoh) | alumni@gmail.com | alumni123 |
+
+Alumni mendaftar sendiri via `/register` menggunakan NISN yang sudah ada di database.
+
+---
+
+## 🔒 Sistem Keamanan (RBAC)
+
+Middleware `role` membatasi akses berdasarkan role:
+- `role:alumni` → hanya alumni
+- `role:admin,operator` → admin & operator
+- `role:kepala_sekolah` → hanya pimpinan
+
+Password di-hash dengan `bcrypt`. Data sensitif (kontak, pendapatan) hanya bisa diakses sesuai hak.
+
+---
+
+## ⏰ Backup Otomatis
+
+Backup database dijadwalkan setiap hari pukul 02:00 via Laravel Scheduler:
+
+```bash
+# Tambahkan ke crontab server
+* * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Backup disimpan di `storage/app/backups/`. File lebih dari 7 hari otomatis dihapus.
+
+Jalankan manual:
+```bash
+php artisan backup:run
+```
+
+---
+
+## 🏗️ Teknologi
+
+- **Framework**: Laravel 12 (PHP 8.2+)
+- **Database**: MySQL / PostgreSQL
+- **Frontend**: Blade Templates + CSS murni (tanpa Tailwind/Bootstrap)
+- **Charts**: Chart.js 4.4 (CDN)
+- **Storage**: Laravel Storage (local disk)
+

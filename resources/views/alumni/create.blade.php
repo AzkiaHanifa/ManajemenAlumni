@@ -1,87 +1,68 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Alumni - Tracer Study</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f4f6f9; color: #333; padding: 40px 20px; }
-        .form-container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-        
-        h2 { margin-bottom: 25px; color: #1e293b; font-size: 22px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
-        
-        /* Form Controls */
-        .form-group { margin-bottom: 20px; }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px; }
-        input, select { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; color: #334155; outline: none; }
-        input:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-        
-        /* Validation Error styling */
-        .error-msg { color: #dc2626; font-size: 12px; margin-top: 5px; font-weight: 500; }
-        .is-invalid { border-color: #dc2626; }
-
-        .btn-group { display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px; }
-        .btn { padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; border: none; }
-        .btn-submit { background-color: #2563eb; color: white; }
-        .btn-submit:hover { background-color: #1d4ed8; }
-        .btn-cancel { background-color: #e2e8f0; color: #475569; }
-        .btn-cancel:hover { background-color: #cbd5e1; }
-    </style>
-</head>
-<body>
-
-    <div class="form-container">
-        <h2>Tambah Data Alumni Baru</h2>
-        
-        <form action="{{ route('alumni.store') }}" method="POST">
+@extends('layouts.app')
+@section('title','Tambah Alumni')
+@section('page-title','Tambah Data Alumni')
+@section('content')
+<div style="max-width:720px;">
+<div class="card">
+    <div class="card-header">
+        <h3>Form Tambah Alumni</h3>
+        <a href="{{ route('operator.alumni') }}" class="btn btn-outline btn-sm">← Kembali</a>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ route('operator.alumni.store') }}">
             @csrf
-
-            <div class="form-group">
-                <label for="nama">Nama Lengkap</label>
-                <input type="text" id="nama" name="nama" class="@error('nama') is-invalid @enderror" value="{{ old('nama') }}" required>
-                @error('nama') <div class="error-msg">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="nisn">Nomor Induk Siswa Nasional (NISN)</label>
-                <input type="text" id="nisn" name="nisn" class="@error('nisn') is-invalid @enderror" value="{{ old('nisn') }}" required>
-                @error('nisn') <div class="error-msg">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-row">
+            <div class="form-grid">
                 <div class="form-group">
-                    <label for="tahun_lulus">Tahun Lulus</label>
-                    <input type="number" id="tahun_lulus" name="tahun_lulus" class="@error('tahun_lulus') is-invalid @enderror" value="{{ old('tahun_lulus', date('Y')) }}" required>
-                    @error('tahun_lulus') <div class="error-msg">{{ $message }}</div> @enderror
+                    <label class="form-label">Nama Lengkap *</label>
+                    <input type="text" name="nama" class="form-control" value="{{ old('nama') }}" required>
+                    @error('nama') <span class="form-error">{{ $message }}</span> @enderror
                 </div>
-
                 <div class="form-group">
-                    <label for="total_legalisir">Jumlah Legalisir</label>
-                    <input type="number" id="total_legalisir" name="total_legalisir" class="@error('total_legalisir') is-invalid @enderror" value="{{ old('total_legalisir', 0) }}" min="0" required>
-                    @error('total_legalisir') <div class="error-msg">{{ $message }}</div> @enderror
+                    <label class="form-label">NISN * <span style="font-size:11px;color:#94a3b8;font-weight:400;">(10 digit integer)</span></label>
+                    <input type="number" name="nisn" class="form-control" value="{{ old('nisn') }}" required inputmode="numeric" placeholder="Contoh: 1234567890" oninput="if(this.value.length>10)this.value=this.value.slice(0,10)">
+                    @error('nisn') <span class="form-error">{{ $message }}</span> @enderror
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tahun Lulus *</label>
+                    <input type="number" name="tahun_lulus" class="form-control" value="{{ old('tahun_lulus', date('Y')) }}" required min="1990" max="{{ date('Y')+1 }}">
+                    @error('tahun_lulus') <span class="form-error">{{ $message }}</span> @enderror
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Jurusan</label>
+                    <input type="text" name="jurusan" class="form-control" value="{{ old('jurusan') }}" placeholder="RPL, TKJ, AK, dsb.">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status Saat Ini *</label>
+                    <select name="status" class="form-control" required>
+                        @foreach(['bekerja'=>'Bekerja','kuliah'=>'Kuliah','wirausaha'=>'Wirausaha','belum_bekerja'=>'Belum Bekerja'] as $val=>$lbl)
+                        <option value="{{ $val }}" {{ old('status') === $val ? 'selected' : '' }}>{{ $lbl }}</option>
+                        @endforeach
+                    </select>
+                    @error('status') <span class="form-error">{{ $message }}</span> @enderror
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total Legalisir</label>
+                    <input type="number" name="total_legalisir" class="form-control" value="{{ old('total_legalisir', 0) }}" min="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">No. Telepon</label>
+                    <input type="text" name="no_telepon" class="form-control" value="{{ old('no_telepon') }}" placeholder="08xx">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ old('email') }}">
                 </div>
             </div>
-
             <div class="form-group">
-                <label for="status">Status Saat Ini</label>
-                <select id="status" name="status" class="@error('status') is-invalid @enderror" required>
-                    <option value="" disabled selected>-- Pilih Opsi --</option>
-                    <option value="bekerja" {{ old('status') == 'bekerja' ? 'selected' : '' }}>Bekerja</option>
-                    <option value="kuliah" {{ old('status') == 'kuliah' ? 'selected' : '' }}>Kuliah / Lanjut Studi</option>
-                    <option value="wirausaha" {{ old('status') == 'wirausaha' ? 'selected' : '' }}>Wirausaha</option>
-                    <option value="belum_bekerja" {{ old('status') == 'belum_bekerja' ? 'selected' : '' }}>Belum Bekerja</option>
-                </select>
-                @error('status') <div class="error-msg">{{ $message }}</div> @enderror
+                <label class="form-label">Alamat</label>
+                <textarea name="alamat" class="form-control" rows="2">{{ old('alamat') }}</textarea>
             </div>
-
-            <div class="btn-group">
-                <a href="{{ route('alumni.index') }}" class="btn btn-cancel">Batal</a>
-                <button type="submit" class="btn btn-submit">Simpan Data</button>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <a href="{{ route('operator.alumni') }}" class="btn btn-outline">Batal</a>
+                <button type="submit" class="btn btn-primary">💾 Simpan</button>
             </div>
         </form>
     </div>
-
-</body>
-</html>
+</div>
+</div>
+@endsection

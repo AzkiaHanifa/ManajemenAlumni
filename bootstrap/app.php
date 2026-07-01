@@ -11,10 +11,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-    $middleware->alias([
-        'admin_only' => \App\Http\Middleware\CheckRoleAdmin::class,
-    ]);
-})
+        $middleware->alias([
+            'admin_only' => \App\Http\Middleware\CheckRoleAdmin::class,
+            'role'       => \App\Http\Middleware\CheckRole::class,
+            'auth.ensure'=> \App\Http\Middleware\EnsureAuthenticated::class,
+        ]);
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
